@@ -244,6 +244,31 @@ describe("splitBill", () => {
     });
   });
 
+  it("Separate the NaN case in splitBill (or parse in a parseAmount helper) with its own TipInputError message.", () => {
+    // NaN gets its own message, thrown before the finite/negative guard.
+    expect(() => splitBill({ bill: NaN, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Enter an amount like 42.50")
+    );
+
+    // Negatives and Infinity keep the existing message.
+    expect(() => splitBill({ bill: -5, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Bill must be zero or more")
+    );
+    expect(() => splitBill({ bill: Infinity, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Bill must be zero or more")
+    );
+  });
+
+  it("Whitespace-only input is treated as empty (no error, zero amounts).", () => {
+    // Number(" ") === 0, so splitBill succeeds with zero amounts and no error.
+    expect(splitBill({ bill: parseBillAmount(" ", "USD"), tipPercent: 15, people: 1 })).toEqual({
+      tip: 0,
+      total: 0,
+      perPerson: 0,
+      tipPerPerson: 0,
+    });
+  });
+
   it("Unit: 10.005, 1000000, 1000000.01, 0.1.", () => {
     expect(() => splitBill({ bill: 10.005, tipPercent: 15, people: 1 })).toThrow("Use at most 2 decimals");
     expect(splitBill({ bill: 1_000_000, tipPercent: 15, people: 1 })).toEqual({
