@@ -126,8 +126,10 @@ test("Focus is always visible (2px outline with at least 3:1 contrast) on inputs
   expect(buttonOutline).toBe("2px");
 });
 
-test("tab order is currency -> Bill -> tip presets -> People", async ({ page }) => {
+test("tab order is currency -> Bill -> tip presets -> People stepper (-, input, +)", async ({ page }) => {
   await page.goto("/");
+  // The '-' button is disabled at the initial people=1 and would be skipped by Tab.
+  await page.getByLabel("People").fill("2");
 
   const focused = async () =>
     page.evaluate(() => {

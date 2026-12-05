@@ -21,7 +21,9 @@ export function TipCalculator() {
   const { result, error, summary, canCopy } = useTipCalculation(bill, tipPercent, people, currency);
   const { copied, clipboardError, handleCopy } = useCopySummary(canCopy, summary);
   const peopleCount = Number(people);
-  const stepPeopleCount = (delta: number) => setPeople(String(stepPeople(peopleCount, delta)));
+  // A non-numeric typed value must not become "NaN": step from 1 instead.
+  const stepPeopleCount = (delta: number) =>
+    setPeople(String(stepPeople(Number.isFinite(peopleCount) ? peopleCount : 1, delta)));
 
   return (
     <section className="card" aria-label="Tip calculator">

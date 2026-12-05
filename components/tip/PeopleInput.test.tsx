@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -42,22 +41,16 @@ describe("PeopleInput stepper", () => {
   });
 
   it("Typing in the input still works; the buttons step from the typed value.", () => {
-    // The input stays a controlled text field: the typed string is what renders.
-    expect(render("7", 7)).toContain('value="7"');
+    // The input stays a controlled text field: the typed string is what renders,
+    // and both buttons stay enabled for an in-range typed value.
+    const markup = render("7", 7);
+    expect(markup).toContain('value="7"');
+    expect(markup).not.toContain('aria-label="Fewer people" disabled');
+    expect(markup).not.toContain('aria-label="More people" disabled');
 
-    // The buttons step from the typed value: PeopleInput forwards the raw delta,
-    // and the parent derives the count from the same typed string.
-    const peopleInputSource = readFileSync(new URL("./PeopleInput.tsx", import.meta.url), "utf8");
-    expect(peopleInputSource).toContain("onChange={(e) => onChange(e.target.value)}");
-    expect(peopleInputSource).toContain("onClick={() => onStep(-1)}");
-    expect(peopleInputSource).toContain("onClick={() => onStep(1)}");
-
-    const calculatorSource = readFileSync(new URL("../tip-calculator.tsx", import.meta.url), "utf8");
-    expect(calculatorSource).toContain("const peopleCount = Number(people)");
-    expect(calculatorSource).toContain("stepPeople(peopleCount, delta)");
-
-    // Stepping from a typed value goes through the same pure clamp.
-    expect(stepPeople(7, 1)).toBe(8);
-    expect(stepPeople(7, -1)).toBe(6);
+    // Stepping from a typed value goes through the same pure clamp the parent
+    // applies to Number(typed value); the live wiring is covered by the e2e specs.
+    expect(stepPeople(Number("7"), 1)).toBe(8);
+    expect(stepPeople(Number("7"), -1)).toBe(6);
   });
 });

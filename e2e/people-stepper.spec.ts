@@ -31,3 +31,14 @@ test("E2E: typing in the input still works; the buttons step from the typed valu
   await page.getByRole("button", { name: "Fewer people" }).click();
   await expect(page.getByLabel("People")).toHaveValue("7");
 });
+
+test("E2E: stepping from a non-numeric typed value falls back to 1, never NaN.", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("People").fill("abc");
+
+  await page.getByRole("button", { name: "More people" }).click();
+  await expect(page.getByLabel("People")).toHaveValue("2");
+
+  await page.getByRole("button", { name: "Fewer people" }).click();
+  await expect(page.getByLabel("People")).toHaveValue("1");
+});

@@ -29,6 +29,8 @@ test("keeps the same labels, test ids, aria attributes and text", async ({ page 
 test("keeps the same focus order", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Bill").fill("100");
+  // The '-' button is disabled at the initial people=1 and would be skipped by Tab.
+  await page.getByLabel("People").fill("2");
 
   await page.getByLabel("Bill").focus();
   await page.keyboard.press("Tab");
