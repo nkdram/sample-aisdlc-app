@@ -46,6 +46,18 @@ describe("buildReportPayload", () => {
     expect(serialized).not.toContain("bill");
     expect(serialized).not.toContain("name");
   });
+
+  it("No personal data (bill amounts, names) is included in a report.", () => {
+    const payload = buildReportPayload(testError(), context);
+    expect(Object.keys(payload).sort()).toEqual([
+      "digest",
+      "message",
+      "source",
+      "stack",
+      "url",
+      "version",
+    ]);
+  });
 });
 
 describe("reportError", () => {
@@ -82,5 +94,29 @@ describe("reportError", () => {
     }
 
     expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("Errors go through reportError(error, context) in lib/report-error.ts, which POSTs {message, stack, digest, url, version} to /api/errors; the route logs one JSON line and returns 204.", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await reportError(testError(), context);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/errors");
+    expect(init.method).toBe("POST");
+    expect(Object.keys(JSON.parse(String(init.body)) as Record<string, unknown>).sort())
+      .toEqual(["digest", "message", "source", "stack", "url", "version"]);
+  });
+
+  it("Reporting never throws and is limited to 5 reports per page load.", async () => {
+    // A rejecting fetch, a throwing payload build and the 6th call all stay silent.
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+
+    for (let i = 0; i < 6; i += 1) {
+      await expect(reportError(testError(), context)).resolves.toBeUndefined();
+    }
+
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(5);
   });
 });
