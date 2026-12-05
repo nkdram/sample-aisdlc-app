@@ -8,7 +8,14 @@ describe("useTipCalculation with a currency", () => {
     const gbp = useTipCalculation("100", 15, "4", "GBP");
 
     // Identical numbers in every currency.
-    expect(usd.result).toEqual({ tip: 15, total: 115, perPerson: 28.75, tipPerPerson: 3.75 });
+    expect(usd.result).toEqual({
+      tip: 15,
+      serviceCharge: 0,
+      total: 115,
+      perPerson: 28.75,
+      tipPerPerson: 3.75,
+      serviceChargePerPerson: 0,
+    });
     expect(eur.result).toEqual(usd.result);
     expect(gbp.result).toEqual(usd.result);
 
@@ -26,7 +33,14 @@ describe("useTipCalculation with a currency", () => {
 
     expect(comma.error).toBeNull();
     expect(comma.result).toEqual(dot.result);
-    expect(comma.result).toEqual({ tip: 6.38, total: 48.88, perPerson: 48.88, tipPerPerson: 6.38 });
+    expect(comma.result).toEqual({
+      tip: 6.38,
+      serviceCharge: 0,
+      total: 48.88,
+      perPerson: 48.88,
+      tipPerPerson: 6.38,
+      serviceChargePerPerson: 0,
+    });
     expect(comma.summary).toBe(dot.summary);
   });
 
@@ -34,6 +48,31 @@ describe("useTipCalculation with a currency", () => {
     expect(useTipCalculation("42,50", 15, "1", "USD")).toEqual({
       result: null,
       error: "Bill must be zero or more",
+      summary: "",
+      canCopy: false,
+    });
+  });
+
+  it("Totals and per-person amounts include the service charge.", () => {
+    const calc = useTipCalculation("100", 15, "4", "USD", 10);
+    expect(calc.result).toEqual({
+      tip: 15,
+      serviceCharge: 10,
+      total: 125,
+      perPerson: 31.25,
+      tipPerPerson: 3.75,
+      serviceChargePerPerson: 2.5,
+    });
+    expect(calc.error).toBeNull();
+    expect(calc.summary).toBe(
+      "Bill $100.00 + service $10.00 (10%) + tip $15.00 (15%) = $125.00. Each of 4 pays $31.25."
+    );
+  });
+
+  it("rejects a service charge outside 0-25", () => {
+    expect(useTipCalculation("100", 15, "1", "USD", 26)).toEqual({
+      result: null,
+      error: "Service charge must be between 0 and 25%",
       summary: "",
       canCopy: false,
     });

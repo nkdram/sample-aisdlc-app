@@ -14,6 +14,8 @@ export function ResultList({ result, currency }: ResultListProps) {
     <dl className="result" aria-live="polite">
       <dt>Tip</dt>
       <dd data-testid="tip">{format(result?.tip ?? 0)}</dd>
+      <dt>Service charge</dt>
+      <dd data-testid="service-charge">{format(result?.serviceCharge ?? 0)}</dd>
       <dt>Total</dt>
       <dd data-testid="total">{format(result?.total ?? 0)}</dd>
       <dt>Per person</dt>
