@@ -107,6 +107,7 @@ describe("components/tip split", () => {
       expect(result).toContain(`data-testid="${testId}"`);
     }
     expect(result).toContain("formatMoney(currency)");
+    expect(result).toContain('data-testid="service-charge"');
 
     const copy = read(join(tipDir, "CopySummary.tsx"));
     expect(copy).toContain('data-testid="copy-summary"');
@@ -119,15 +120,15 @@ describe("components/tip split", () => {
 
     // Focus order is the order the calculator composes the fields in.
     const calculator = read(calculatorPath);
-    const order = ["<BillInput", "<TipPresets", "<PeopleInput", "<ResultList", "<CopySummary"].map((tag) =>
-      calculator.indexOf(tag)
+    const order = ["<BillInput", "<ServiceChargeInput", "<TipPresets", "<PeopleInput", "<ResultList", "<CopySummary"].map(
+      (tag) => calculator.indexOf(tag)
     );
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order.every((index) => index >= 0)).toBe(true);
 
     // Same derived values and text as before the split.
     expect(useTipCalculation("100", 15, "4", "USD")).toEqual({
-      result: { tip: 15, total: 115, perPerson: 28.75, tipPerPerson: 3.75 },
+      result: { tip: 15, serviceCharge: 0, total: 115, perPerson: 28.75, tipPerPerson: 3.75 },
       error: null,
       summary: "Bill $100.00 + tip $15.00 (15%) = $115.00. Each of 4 pays $28.75.",
       canCopy: true,
@@ -184,10 +185,11 @@ describe("components/tip split", () => {
     // The presets are still the three the app shipped with.
     expect([...TIP_PRESETS]).toEqual([10, 15, 20]);
 
-    // The calculator holds the three inputs it held before, plus the currency
-    // selection added by the euro/pound ticket.
+    // The calculator holds the four inputs it held before (bill, service
+    // charge, tip percent, people), plus the currency selection added by the
+    // euro/pound ticket.
     const calculator = read(calculatorPath);
-    expect(calculator.match(/useState[<(]/g)).toHaveLength(4);
+    expect(calculator.match(/useState[<(]/g)).toHaveLength(5);
 
     // No dependency was added for the refactor.
     const pkg = JSON.parse(read(join(repoRoot, "package.json"))) as {

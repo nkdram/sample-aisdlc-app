@@ -13,7 +13,7 @@ test('A "Tip per person" row after "Per person", formatted as currency', async (
 
   // The row sits directly after "Per person" in the result list.
   const labels = page.locator("dl.result dt");
-  await expect(labels).toHaveText(["Tip", "Total", "Per person", "Tip per person"]);
+  await expect(labels).toHaveText(["Tip", "Service charge", "Total", "Per person", "Tip per person"]);
   const perPersonIndex = await labels.evaluateAll((nodes) =>
     nodes.findIndex((node) => node.textContent === "Per person")
   );

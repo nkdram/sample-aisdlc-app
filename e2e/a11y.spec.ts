@@ -117,6 +117,14 @@ test("Focus is always visible (2px outline with at least 3:1 contrast) on inputs
   // --brand #6b3fa0, ~7:1 against the card and the page.
   expect(outline.color).toBe("rgb(107, 63, 160)");
 
+  // The service charge input (service-charge ticket) gets the same outline.
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#service-charge")).toBeFocused();
+  const serviceChargeOutline = await outlineOf("#service-charge");
+  expect(serviceChargeOutline.style).toBe("solid");
+  expect(serviceChargeOutline.width).toBe("2px");
+  expect(serviceChargeOutline.color).toBe("rgb(107, 63, 160)");
+
   // The same outline is applied to the preset buttons.
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "10%" })).toBeFocused();
@@ -126,7 +134,7 @@ test("Focus is always visible (2px outline with at least 3:1 contrast) on inputs
   expect(buttonOutline).toBe("2px");
 });
 
-test("tab order is currency -> Bill -> tip presets -> People", async ({ page }) => {
+test("tab order is currency -> Bill -> service charge -> tip presets -> People", async ({ page }) => {
   await page.goto("/");
 
   const focused = async () =>
@@ -141,6 +149,10 @@ test("tab order is currency -> Bill -> tip presets -> People", async ({ page }) 
 
   await page.keyboard.press("Tab");
   await expect.poll(focused).toBe("bill");
+
+  // The service charge input (service-charge ticket) sits between Bill and the presets.
+  await page.keyboard.press("Tab");
+  await expect.poll(focused).toBe("service-charge");
 
   await page.keyboard.press("Tab");
   await expect.poll(focused).toBe("10%");
@@ -158,6 +170,7 @@ test("Every input and button group has a visible label and an accessible name", 
 
   await expect(page.getByLabel("Currency")).toBeVisible();
   await expect(page.getByLabel("Bill")).toBeVisible();
+  await expect(page.getByLabel("Service charge %")).toBeVisible();
   await expect(page.getByLabel("People")).toBeVisible();
   await expect(page.locator("span.label")).toHaveText("Tip");
   await expect(page.getByRole("group", { name: "Tip percentage" })).toBeVisible();

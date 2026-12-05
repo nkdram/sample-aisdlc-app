@@ -6,10 +6,14 @@ export interface TipInput {
   readonly tipPercent: number;
   /** How many people share the bill; at least 1. */
   readonly people: number;
+  /** Service charge as a percentage of the bill (0-25); defaults to 0 so existing callers keep working. */
+  readonly serviceChargePercent?: number;
 }
 
 export interface TipResult {
   readonly tip: number;
+  /** The service charge alone, rounded to cents. */
+  readonly serviceCharge: number;
   readonly total: number;
   readonly perPerson: number;
   /** The tip alone, split evenly and rounded to cents. */
@@ -51,15 +55,27 @@ export function roundCents(value: number): number {
   return Number.isFinite(result) ? (result === 0 ? 0 : result) : value;
 }
 
-export function splitBill({ bill, tipPercent, people }: TipInput): TipResult {
+export function splitBill({ bill, tipPercent, people, serviceChargePercent = 0 }: TipInput): TipResult {
   if (!Number.isFinite(bill) || bill < 0) throw new TipInputError("Bill must be zero or more");
   if (bill > MAX_BILL) throw new TipInputError("Bill is too large (max 1,000,000)");
   if (!hasAtMostTwoDecimals(bill)) throw new TipInputError("Use at most 2 decimals");
   if (!Number.isFinite(tipPercent) || tipPercent < 0 || tipPercent > 100) throw new TipInputError("Tip must be between 0 and 100%");
+  if (!Number.isFinite(serviceChargePercent) || serviceChargePercent < 0 || serviceChargePercent > 25) {
+    throw new TipInputError("Service charge must be between 0 and 25%");
+  }
   if (!Number.isInteger(people) || people < 1) throw new TipInputError("At least one person must pay");
+  // The tip is calculated on the bill before the service charge (decided for this ticket:
+  // bill 100, service 10%, tip 15% -> tip 15, service 10, total 125).
   const tip = roundCents((bill * tipPercent) / 100);
-  const total = roundCents(bill + tip);
-  return { tip, total, perPerson: roundCents(total / people), tipPerPerson: roundCents(tip / people) };
+  const serviceCharge = roundCents((bill * serviceChargePercent) / 100);
+  const total = roundCents(bill + serviceCharge + tip);
+  return {
+    tip,
+    serviceCharge,
+    total,
+    perPerson: roundCents(total / people),
+    tipPerPerson: roundCents(tip / people),
+  };
 }
 
 /** Formats a bill/tip/per-person summary for sharing. */
@@ -68,7 +84,10 @@ export function summaryText(
   input: TipInput,
   format: (n: number) => string
 ): string {
-  return `Bill ${format(input.bill)} + tip ${format(result.tip)} (${input.tipPercent}%) = ${format(result.total)}. Each of ${input.people} pays ${format(result.perPerson)}.`;
+  const service = (input.serviceChargePercent ?? 0) > 0
+    ? ` + service ${format(result.serviceCharge)} (${input.serviceChargePercent}%)`
+    : "";
+  return `Bill ${format(input.bill)}${service} + tip ${format(result.tip)} (${input.tipPercent}%) = ${format(result.total)}. Each of ${input.people} pays ${format(result.perPerson)}.`;
 }
 
 /** Tip presets shown as buttons. */
