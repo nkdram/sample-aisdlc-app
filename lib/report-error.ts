@@ -13,6 +13,8 @@ export interface ReportPayload {
   readonly digest: string | undefined;
   readonly url: string | null;
   readonly version: string;
+  /** Which boundary sent the report, e.g. "error-boundary" or "global-error". */
+  readonly source: string;
 }
 
 /** Most reports sent per page load; the rest are dropped. */
@@ -34,6 +36,7 @@ export function buildReportPayload(
     digest: error.digest,
     url: typeof window === "undefined" ? null : window.location.href,
     version: VERSION,
+    source: context.source,
   };
 }
 

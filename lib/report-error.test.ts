@@ -24,11 +24,12 @@ afterEach(() => {
 });
 
 describe("buildReportPayload", () => {
-  it("contains exactly message, stack, digest, url and version", () => {
+  it("contains exactly message, stack, digest, url, version and source", () => {
     const payload = buildReportPayload(testError(), context);
     expect(Object.keys(payload).sort()).toEqual([
       "digest",
       "message",
+      "source",
       "stack",
       "url",
       "version",
@@ -36,6 +37,7 @@ describe("buildReportPayload", () => {
     expect(payload.message).toBe("Test crash");
     expect(payload.digest).toBe("digest-123");
     expect(payload.version).toBe(VERSION);
+    expect(payload.source).toBe("error-boundary");
   });
 
   it("does not include bill amounts or names", () => {

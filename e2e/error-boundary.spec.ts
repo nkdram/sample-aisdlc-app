@@ -18,9 +18,11 @@ test("shows the error boundary and reports the error when ?crash=1", async ({ pa
   expect(typeof body.stack).toBe("string");
   expect(typeof body.url).toBe("string");
   expect(body.version).toBeTruthy();
+  expect(body.source).toBe("error-boundary");
   expect(Object.keys(body).sort()).toEqual([
     "digest",
     "message",
+    "source",
     "stack",
     "url",
     "version",
