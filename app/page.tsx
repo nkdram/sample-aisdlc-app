@@ -1,6 +1,6 @@
 import { TipCalculator } from "@/components/tip-calculator";
 
-export default function Home({
+export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ crash?: string }>;
