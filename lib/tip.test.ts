@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { parseBillAmount } from "./currency";
 import { MAX_BILL, roundCents, splitBill, summaryText, TipInputError } from "./tip";
 
 function mulberry32(seed: number): () => number {
@@ -303,6 +304,59 @@ describe("splitBill", () => {
       expect(source).not.toContain("Use at most 2 decimals");
       expect(source).not.toContain("Bill is too large");
     }
+  });
+
+  it("Unit: parseAmount/ splitBill for \"abc\", \"-5\", \" \", \"42.5\".", () => {
+    // Non-numeric text parses to NaN and gets its own message.
+    expect(() => splitBill({ bill: parseBillAmount("abc", "USD"), tipPercent: 15, people: 1 })).toThrow(
+      "Enter an amount like 42.50"
+    );
+
+    // Negatives keep the existing message.
+    expect(() => splitBill({ bill: parseBillAmount("-5", "USD"), tipPercent: 15, people: 1 })).toThrow(
+      "Bill must be zero or more"
+    );
+
+    // Whitespace-only parses to 0: no error, zero amounts.
+    expect(splitBill({ bill: parseBillAmount(" ", "USD"), tipPercent: 15, people: 1 })).toEqual({
+      tip: 0,
+      total: 0,
+      perPerson: 0,
+      tipPerPerson: 0,
+    });
+
+    // A valid amount still splits normally.
+    expect(splitBill({ bill: parseBillAmount("42.5", "USD"), tipPercent: 15, people: 2 })).toEqual({
+      tip: 6.38,
+      total: 48.88,
+      perPerson: 24.44,
+      tipPerPerson: 3.19,
+    });
+  });
+
+  it("Separate the NaN case in splitBill (or parse in a parseAmount helper) with its own TipInputError message.", () => {
+    // NaN gets its own message, thrown before the finite/negative guard.
+    expect(() => splitBill({ bill: NaN, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Enter an amount like 42.50")
+    );
+
+    // Negatives and Infinity keep the existing message.
+    expect(() => splitBill({ bill: -5, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Bill must be zero or more")
+    );
+    expect(() => splitBill({ bill: Infinity, tipPercent: 15, people: 1 })).toThrow(
+      new TipInputError("Bill must be zero or more")
+    );
+  });
+
+  it("Whitespace-only input is treated as empty (no error, zero amounts).", () => {
+    // Number(" ") === 0, so splitBill succeeds with zero amounts and no error.
+    expect(splitBill({ bill: parseBillAmount(" ", "USD"), tipPercent: 15, people: 1 })).toEqual({
+      tip: 0,
+      total: 0,
+      perPerson: 0,
+      tipPerPerson: 0,
+    });
   });
 
   it("Unit: 10.005, 1000000, 1000000.01, 0.1.", () => {

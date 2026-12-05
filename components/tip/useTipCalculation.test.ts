@@ -33,7 +33,7 @@ describe("useTipCalculation with a currency", () => {
   it("rejects a comma decimal separator outside EUR", () => {
     expect(useTipCalculation("42,50", 15, "1", "USD")).toEqual({
       result: null,
-      error: "Bill must be zero or more",
+      error: "Enter an amount like 42.50",
       summary: "",
       canCopy: false,
     });
