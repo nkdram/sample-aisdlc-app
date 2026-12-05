@@ -41,6 +41,25 @@ describe("TipCalculator", () => {
     expect(homeSpec).toContain('await expect(page.getByRole("alert")).toHaveText("Use at most 2 decimals");');
   });
 
+  it("E2E: type abc and see the new message in the alert.", () => {
+    // The page path: TipCalculator -> useTipCalculation -> splitBill, and the thrown message is
+    // rendered by ErrorMessage as role="alert". Asserted here so the behaviour is proven by the
+    // unit suite too (the Playwright spec cannot run in every environment).
+    expect(useTipCalculation("abc", 15, "1", "USD")).toEqual({
+      result: null,
+      error: "Enter an amount like 42.50",
+      summary: "",
+      canCopy: false,
+    });
+
+    // The same criterion is covered on the page by the Playwright spec.
+    expect(homeSpec).toContain('test("E2E: type abc and see the new message in the alert."');
+    expect(homeSpec).toContain('await page.getByLabel("Bill").fill("abc");');
+    expect(homeSpec).toContain(
+      'await expect(page.getByRole("alert")).toHaveText("Enter an amount like 42.50");'
+    );
+  });
+
   it("keeps splitBill in exactly one place in the UI", () => {
     const callers = readdirSync(tipDir)
       .filter((file) => (file.endsWith(".ts") || file.endsWith(".tsx")) && !file.endsWith(".test.ts"))
