@@ -29,6 +29,8 @@ test("keeps the same labels, test ids, aria attributes and text", async ({ page 
 test("keeps the same focus order", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Bill").fill("100");
+  // The '-' button is disabled at the initial people=1 and would be skipped by Tab.
+  await page.getByLabel("People").fill("2");
 
   await page.getByLabel("Bill").focus();
   await page.keyboard.press("Tab");
@@ -38,7 +40,11 @@ test("keeps the same focus order", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "20%" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Fewer people" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("People")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "More people" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByTestId("copy-summary")).toBeFocused();
 });
@@ -53,9 +59,9 @@ test("keeps the same error text and alert role", async ({ page }) => {
 test("adds no controls from the conflicting feature tickets", async ({ page }) => {
   await page.goto("/");
 
-  // Three preset buttons plus the copy button, two text inputs and the currency
-  // select added by the euro/pound ticket, nothing else.
-  await expect(page.getByRole("button")).toHaveCount(4);
+  // Three preset buttons plus the copy button and the two people stepper
+  // buttons, two text inputs and the currency select, nothing else.
+  await expect(page.getByRole("button")).toHaveCount(6);
   await expect(page.locator("input")).toHaveCount(2);
   await expect(page.getByRole("combobox")).toHaveCount(1);
   await expect(page.getByRole("spinbutton")).toHaveCount(0);

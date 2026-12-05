@@ -126,8 +126,10 @@ test("Focus is always visible (2px outline with at least 3:1 contrast) on inputs
   expect(buttonOutline).toBe("2px");
 });
 
-test("tab order is currency -> Bill -> tip presets -> People", async ({ page }) => {
+test("tab order is currency -> Bill -> tip presets -> People stepper (-, input, +)", async ({ page }) => {
   await page.goto("/");
+  // The '-' button is disabled at the initial people=1 and would be skipped by Tab.
+  await page.getByLabel("People").fill("2");
 
   const focused = async () =>
     page.evaluate(() => {
@@ -150,7 +152,13 @@ test("tab order is currency -> Bill -> tip presets -> People", async ({ page }) 
   await expect.poll(focused).toBe("20%");
 
   await page.keyboard.press("Tab");
+  await expect.poll(focused).toBe("-");
+
+  await page.keyboard.press("Tab");
   await expect.poll(focused).toBe("people");
+
+  await page.keyboard.press("Tab");
+  await expect.poll(focused).toBe("+");
 });
 
 test("Every input and button group has a visible label and an accessible name", async ({ page }) => {
@@ -164,6 +172,8 @@ test("Every input and button group has a visible label and an accessible name", 
   for (const name of ["10%", "15%", "20%"]) {
     await expect(page.getByRole("button", { name })).toBeVisible();
   }
+  await expect(page.getByRole("button", { name: "Fewer people" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "More people" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy summary" })).toBeVisible();
 });
 
