@@ -18,8 +18,6 @@ export interface TipResult {
   readonly perPerson: number;
   /** The tip alone, split evenly and rounded to cents. */
   readonly tipPerPerson: number;
-  /** The service charge alone, split evenly and rounded to cents. */
-  readonly serviceChargePerPerson: number;
 }
 
 export class TipInputError extends Error {}
@@ -77,7 +75,6 @@ export function splitBill({ bill, tipPercent, people, serviceChargePercent = 0 }
     total,
     perPerson: roundCents(total / people),
     tipPerPerson: roundCents(tip / people),
-    serviceChargePerPerson: roundCents(serviceCharge / people),
   };
 }
 

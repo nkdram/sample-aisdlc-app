@@ -16,11 +16,13 @@ export function useTipCalculation(
   tipPercent: number,
   people: string,
   currency: Currency,
-  serviceChargePercent = 0
+  serviceCharge = "0"
 ): TipCalculation {
   let result: TipResult | null = null;
   let error: string | null = null;
   const billAmount = parseBillAmount(bill, currency);
+  // Same decimal-separator rules as the bill field: EUR accepts a comma.
+  const serviceChargePercent = serviceCharge === "" ? 0 : parseBillAmount(serviceCharge, currency);
 
   if (bill !== "") {
     try {

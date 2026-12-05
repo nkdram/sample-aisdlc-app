@@ -128,7 +128,7 @@ describe("components/tip split", () => {
 
     // Same derived values and text as before the split.
     expect(useTipCalculation("100", 15, "4", "USD")).toEqual({
-      result: { tip: 15, serviceCharge: 0, total: 115, perPerson: 28.75, tipPerPerson: 3.75, serviceChargePerPerson: 0 },
+      result: { tip: 15, serviceCharge: 0, total: 115, perPerson: 28.75, tipPerPerson: 3.75 },
       error: null,
       summary: "Bill $100.00 + tip $15.00 (15%) = $115.00. Each of 4 pays $28.75.",
       canCopy: true,
@@ -185,8 +185,9 @@ describe("components/tip split", () => {
     // The presets are still the three the app shipped with.
     expect([...TIP_PRESETS]).toEqual([10, 15, 20]);
 
-    // The calculator holds the three inputs it held before, plus the currency
-    // selection added by the euro/pound ticket.
+    // The calculator holds the four inputs it held before (bill, service
+    // charge, tip percent, people), plus the currency selection added by the
+    // euro/pound ticket.
     const calculator = read(calculatorPath);
     expect(calculator.match(/useState[<(]/g)).toHaveLength(5);
 

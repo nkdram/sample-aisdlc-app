@@ -24,8 +24,9 @@ export function formatMoney(currency: Currency): Intl.NumberFormat {
 }
 
 /**
- * Reads a bill amount typed by the user. EUR accepts a comma as the decimal
- * separator; anything else is left to Number, which yields NaN for garbage.
+ * Reads a decimal number typed by the user (a bill amount or a percentage).
+ * EUR accepts a comma as the decimal separator; anything else is left to
+ * Number, which yields NaN for garbage.
  */
 export function parseBillAmount(input: string, currency: Currency): number {
   const normalized = currency === "EUR" ? input.replace(",", ".") : input;

@@ -19,8 +19,7 @@ export function TipCalculator() {
   const [serviceCharge, setServiceCharge] = useState("0");
   const [tipPercent, setTipPercent] = useState<number>(15);
   const [people, setPeople] = useState("1");
-  const serviceChargePercent = serviceCharge === "" ? 0 : Number(serviceCharge);
-  const { result, error, summary, canCopy } = useTipCalculation(bill, tipPercent, people, currency, serviceChargePercent);
+  const { result, error, summary, canCopy } = useTipCalculation(bill, tipPercent, people, currency, serviceCharge);
   const { copied, clipboardError, handleCopy } = useCopySummary(canCopy, summary);
 
   return (

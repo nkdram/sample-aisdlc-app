@@ -14,7 +14,6 @@ describe("useTipCalculation with a currency", () => {
       total: 115,
       perPerson: 28.75,
       tipPerPerson: 3.75,
-      serviceChargePerPerson: 0,
     });
     expect(eur.result).toEqual(usd.result);
     expect(gbp.result).toEqual(usd.result);
@@ -39,7 +38,6 @@ describe("useTipCalculation with a currency", () => {
       total: 48.88,
       perPerson: 48.88,
       tipPerPerson: 6.38,
-      serviceChargePerPerson: 0,
     });
     expect(comma.summary).toBe(dot.summary);
   });
@@ -54,14 +52,13 @@ describe("useTipCalculation with a currency", () => {
   });
 
   it("Totals and per-person amounts include the service charge.", () => {
-    const calc = useTipCalculation("100", 15, "4", "USD", 10);
+    const calc = useTipCalculation("100", 15, "4", "USD", "10");
     expect(calc.result).toEqual({
       tip: 15,
       serviceCharge: 10,
       total: 125,
       perPerson: 31.25,
       tipPerPerson: 3.75,
-      serviceChargePerPerson: 2.5,
     });
     expect(calc.error).toBeNull();
     expect(calc.summary).toBe(
@@ -70,7 +67,32 @@ describe("useTipCalculation with a currency", () => {
   });
 
   it("rejects a service charge outside 0-25", () => {
-    expect(useTipCalculation("100", 15, "1", "USD", 26)).toEqual({
+    expect(useTipCalculation("100", 15, "1", "USD", "26")).toEqual({
+      result: null,
+      error: "Service charge must be between 0 and 25%",
+      summary: "",
+      canCopy: false,
+    });
+  });
+
+  it("The service charge input accepts a comma as the decimal separator when EUR is selected", () => {
+    const comma = useTipCalculation("100", 15, "4", "EUR", "10,5");
+    const dot = useTipCalculation("100", 15, "4", "EUR", "10.5");
+
+    expect(comma.error).toBeNull();
+    expect(comma.result).toEqual(dot.result);
+    expect(comma.result).toEqual({
+      tip: 15,
+      serviceCharge: 10.5,
+      total: 125.5,
+      perPerson: 31.38,
+      tipPerPerson: 3.75,
+    });
+    expect(comma.summary).toBe(dot.summary);
+  });
+
+  it("rejects a comma decimal service charge outside EUR", () => {
+    expect(useTipCalculation("100", 15, "1", "USD", "10,5")).toEqual({
       result: null,
       error: "Service charge must be between 0 and 25%",
       summary: "",

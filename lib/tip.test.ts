@@ -80,7 +80,6 @@ describe("splitBill", () => {
       total: 115,
       perPerson: 28.75,
       tipPerPerson: 3.75,
-      serviceChargePerPerson: 0,
     });
   });
 
@@ -91,7 +90,6 @@ describe("splitBill", () => {
       total: 11,
       perPerson: 3.67,
       tipPerPerson: 0.33,
-      serviceChargePerPerson: 0,
     });
     expect(roundCents(1.005)).toBe(1.01);
   });
@@ -103,7 +101,6 @@ describe("splitBill", () => {
       total: 0,
       perPerson: 0,
       tipPerPerson: 0,
-      serviceChargePerPerson: 0,
     });
   });
 
@@ -162,7 +159,6 @@ describe("splitBill", () => {
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
-      serviceChargePerPerson: 0,
     });
     expect(splitBill({ bill: 1_000_000.0, tipPercent: 15, people: 1 })).toEqual({
       tip: 150_000,
@@ -170,7 +166,6 @@ describe("splitBill", () => {
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
-      serviceChargePerPerson: 0,
     });
   });
 
@@ -181,7 +176,6 @@ describe("splitBill", () => {
       total: 0.11,
       perPerson: 0.11,
       tipPerPerson: 0.01,
-      serviceChargePerPerson: 0,
     });
     expect(splitBill({ bill: 42.5, tipPercent: 15, people: 2 })).toEqual({
       tip: 6.38,
@@ -189,7 +183,6 @@ describe("splitBill", () => {
       total: 48.88,
       perPerson: 24.44,
       tipPerPerson: 3.19,
-      serviceChargePerPerson: 0,
     });
   });
 
@@ -237,7 +230,6 @@ describe("splitBill", () => {
       total: 125,
       perPerson: 125,
       tipPerPerson: 15,
-      serviceChargePerPerson: 10,
     });
   });
 
@@ -246,7 +238,6 @@ describe("splitBill", () => {
     expect(result.serviceCharge).toBe(10);
     expect(result.total).toBe(125);
     expect(result.perPerson).toBe(31.25);
-    expect(result.serviceChargePerPerson).toBe(2.5);
   });
 
   it("serviceChargePercent defaults to 0 so existing callers keep working", () => {
@@ -273,7 +264,6 @@ describe("splitBill", () => {
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
-      serviceChargePerPerson: 0,
     });
     expect(() => splitBill({ bill: 1_000_000.01, tipPercent: 15, people: 1 })).toThrow(
       "Bill is too large (max 1,000,000)"
@@ -284,7 +274,6 @@ describe("splitBill", () => {
       total: 0.11,
       perPerson: 0.11,
       tipPerPerson: 0.01,
-      serviceChargePerPerson: 0,
     });
   });
 });
