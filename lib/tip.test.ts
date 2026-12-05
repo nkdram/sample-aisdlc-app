@@ -29,6 +29,8 @@ describe("roundCents", () => {
     [1e19, 1e19],
     [1e20, 1e20],
     [1e21, 1e21],
+    [12345678901234567890, 12345678901234567890],
+    [-12345678901234567890, -12345678901234567890],
   ])("rounds %f to %f", (input, expected) => {
     expect(roundCents(input)).toBe(expected);
   });
