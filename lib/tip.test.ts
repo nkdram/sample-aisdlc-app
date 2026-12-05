@@ -29,6 +29,12 @@ describe("roundCents", () => {
     [1e19, 1e19],
     [1e20, 1e20],
     [1e21, 1e21],
+    // Regression (SAMPLE-AISDLC-APP-42): large non-exponential values whose
+    // scaled/rounded result cannot be converted back to a finite number must
+    // be returned unchanged by the Number.isFinite guard, not become NaN.
+    [1.5e19, 1.5e19],
+    [-1e20, -1e20],
+    [12345678901234567890, 12345678901234567890],
   ])("rounds %f to %f", (input, expected) => {
     expect(roundCents(input)).toBe(expected);
   });
