@@ -36,6 +36,12 @@ test("E2E: 10.005 shows the decimals message.", async ({ page }) => {
   await expect(page.getByTestId("total")).toHaveText("$0.00");
 });
 
+test("E2E: type abc and see the new message in the alert.", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Bill").fill("abc");
+  await expect(page.getByRole("alert")).toHaveText("Enter an amount like 42.50");
+});
+
 test("explains a bill over the maximum", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Bill").fill("1000000.01");
