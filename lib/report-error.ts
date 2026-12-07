@@ -10,7 +10,7 @@ export interface ReportContext {
 export interface ReportPayload {
   readonly message: string;
   readonly stack: string | null;
-  readonly digest: string | undefined;
+  readonly digest: string | null;
   readonly url: string | null;
   readonly version: string;
   /** Which boundary sent the report, e.g. "error-boundary" or "global-error". */
@@ -33,7 +33,7 @@ export function buildReportPayload(
   return {
     message: error.message,
     stack: error.stack ?? null,
-    digest: error.digest,
+    digest: error.digest ?? null,
     url: typeof window === "undefined" ? null : window.location.href,
     version: VERSION,
     source: context.source,

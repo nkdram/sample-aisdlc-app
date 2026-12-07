@@ -40,6 +40,13 @@ describe("buildReportPayload", () => {
     expect(payload.source).toBe("error-boundary");
   });
 
+  it("keeps the digest key present (null) when the error has no digest", () => {
+    const error = new Error("Test crash");
+    const payload = buildReportPayload(error, context);
+    expect(Object.keys(payload)).toContain("digest");
+    expect(payload.digest).toBeNull();
+  });
+
   it("does not include bill amounts or names", () => {
     const payload = buildReportPayload(testError(), context);
     const serialized = JSON.stringify(payload).toLowerCase();
