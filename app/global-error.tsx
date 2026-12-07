@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { reportError } from "@/lib/report-error";
+import "./globals.css";
 
 /** Boundary for errors in the root layout; renders its own html and body. */
 export default function GlobalError({
