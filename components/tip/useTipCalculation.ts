@@ -15,15 +15,18 @@ export function useTipCalculation(
   bill: string,
   tipPercent: number,
   people: string,
-  currency: Currency
+  currency: Currency,
+  serviceCharge = "0"
 ): TipCalculation {
   let result: TipResult | null = null;
   let error: string | null = null;
   const billAmount = parseBillAmount(bill, currency);
+  // Same decimal-separator rules as the bill field: EUR accepts a comma.
+  const serviceChargePercent = serviceCharge === "" ? 0 : parseBillAmount(serviceCharge, currency);
 
   if (bill !== "") {
     try {
-      result = splitBill({ bill: billAmount, tipPercent, people: Number(people) });
+      result = splitBill({ bill: billAmount, tipPercent, people: Number(people), serviceChargePercent });
     } catch (e) {
       if (!(e instanceof TipInputError)) throw e;
       error = e.message;
@@ -35,7 +38,7 @@ export function useTipCalculation(
     canCopy && result !== null
       ? summaryText(
           result,
-          { bill: billAmount, tipPercent, people: Number(people) },
+          { bill: billAmount, tipPercent, people: Number(people), serviceChargePercent },
           formatMoney(currency).format
         )
       : "";

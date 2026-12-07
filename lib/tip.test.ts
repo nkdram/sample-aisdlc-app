@@ -168,6 +168,7 @@ describe("splitBill", () => {
   it("adds the tip and splits the total", () => {
     expect(splitBill({ bill: 100, tipPercent: 15, people: 4 })).toEqual({
       tip: 15,
+      serviceCharge: 0,
       total: 115,
       perPerson: 28.75,
       tipPerPerson: 3.75,
@@ -177,6 +178,7 @@ describe("splitBill", () => {
   it("rounds to cents", () => {
     expect(splitBill({ bill: 10, tipPercent: 10, people: 3 })).toEqual({
       tip: 1,
+      serviceCharge: 0,
       total: 11,
       perPerson: 3.67,
       tipPerPerson: 0.33,
@@ -187,6 +189,7 @@ describe("splitBill", () => {
   it("allows a zero bill and a zero tip", () => {
     expect(splitBill({ bill: 0, tipPercent: 0, people: 1 })).toEqual({
       tip: 0,
+      serviceCharge: 0,
       total: 0,
       perPerson: 0,
       tipPerPerson: 0,
@@ -244,12 +247,14 @@ describe("splitBill", () => {
     expect(MAX_BILL).toBe(1_000_000);
     expect(splitBill({ bill: MAX_BILL, tipPercent: 15, people: 1 })).toEqual({
       tip: 150_000,
+      serviceCharge: 0,
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
     });
     expect(splitBill({ bill: 1_000_000.0, tipPercent: 15, people: 1 })).toEqual({
       tip: 150_000,
+      serviceCharge: 0,
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
@@ -259,12 +264,14 @@ describe("splitBill", () => {
   it("accepts two-decimal amounts without float drift", () => {
     expect(splitBill({ bill: 0.1, tipPercent: 10, people: 1 })).toEqual({
       tip: 0.01,
+      serviceCharge: 0,
       total: 0.11,
       perPerson: 0.11,
       tipPerPerson: 0.01,
     });
     expect(splitBill({ bill: 42.5, tipPercent: 15, people: 2 })).toEqual({
       tip: 6.38,
+      serviceCharge: 0,
       total: 48.88,
       perPerson: 24.44,
       tipPerPerson: 3.19,
@@ -307,6 +314,40 @@ describe("splitBill", () => {
     }
   });
 
+  it("Unit: bill 100, service 10%, tip 15%.", () => {
+    // Decided assumption: the tip is calculated on the bill before the service charge.
+    expect(splitBill({ bill: 100, tipPercent: 15, people: 1, serviceChargePercent: 10 })).toEqual({
+      tip: 15,
+      serviceCharge: 10,
+      total: 125,
+      perPerson: 125,
+      tipPerPerson: 15,
+    });
+  });
+
+  it("Totals and per-person amounts include the service charge.", () => {
+    const result = splitBill({ bill: 100, tipPercent: 15, people: 4, serviceChargePercent: 10 });
+    expect(result.serviceCharge).toBe(10);
+    expect(result.total).toBe(125);
+    expect(result.perPerson).toBe(31.25);
+  });
+
+  it("serviceChargePercent defaults to 0 so existing callers keep working", () => {
+    expect(splitBill({ bill: 100, tipPercent: 15, people: 4 })).toEqual(
+      splitBill({ bill: 100, tipPercent: 15, people: 4, serviceChargePercent: 0 })
+    );
+  });
+
+  it("rejects a service charge outside 0-25", () => {
+    expect(() => splitBill({ bill: 100, tipPercent: 15, people: 1, serviceChargePercent: 26 })).toThrow(
+      "Service charge must be between 0 and 25%"
+    );
+    expect(() => splitBill({ bill: 100, tipPercent: 15, people: 1, serviceChargePercent: -1 })).toThrow(
+      "Service charge must be between 0 and 25%"
+    );
+    expect(splitBill({ bill: 100, tipPercent: 15, people: 1, serviceChargePercent: 25 }).serviceCharge).toBe(25);
+  });
+
   it("Unit: parseAmount/ splitBill for \"abc\", \"-5\", \" \", \"42.5\".", () => {
     // Non-numeric text parses to NaN and gets its own message.
     expect(() => splitBill({ bill: parseBillAmount("abc", "USD"), tipPercent: 15, people: 1 })).toThrow(
@@ -321,6 +362,7 @@ describe("splitBill", () => {
     // Whitespace-only parses to 0: no error, zero amounts.
     expect(splitBill({ bill: parseBillAmount(" ", "USD"), tipPercent: 15, people: 1 })).toEqual({
       tip: 0,
+      serviceCharge: 0,
       total: 0,
       perPerson: 0,
       tipPerPerson: 0,
@@ -329,6 +371,7 @@ describe("splitBill", () => {
     // A valid amount still splits normally.
     expect(splitBill({ bill: parseBillAmount("42.5", "USD"), tipPercent: 15, people: 2 })).toEqual({
       tip: 6.38,
+      serviceCharge: 0,
       total: 48.88,
       perPerson: 24.44,
       tipPerPerson: 3.19,
@@ -354,6 +397,7 @@ describe("splitBill", () => {
     // Number(" ") === 0, so splitBill succeeds with zero amounts and no error.
     expect(splitBill({ bill: parseBillAmount(" ", "USD"), tipPercent: 15, people: 1 })).toEqual({
       tip: 0,
+      serviceCharge: 0,
       total: 0,
       perPerson: 0,
       tipPerPerson: 0,
@@ -364,6 +408,7 @@ describe("splitBill", () => {
     expect(() => splitBill({ bill: 10.005, tipPercent: 15, people: 1 })).toThrow("Use at most 2 decimals");
     expect(splitBill({ bill: 1_000_000, tipPercent: 15, people: 1 })).toEqual({
       tip: 150_000,
+      serviceCharge: 0,
       total: 1_150_000,
       perPerson: 1_150_000,
       tipPerPerson: 150_000,
@@ -373,6 +418,7 @@ describe("splitBill", () => {
     );
     expect(splitBill({ bill: 0.1, tipPercent: 10, people: 1 })).toEqual({
       tip: 0.01,
+      serviceCharge: 0,
       total: 0.11,
       perPerson: 0.11,
       tipPerPerson: 0.01,

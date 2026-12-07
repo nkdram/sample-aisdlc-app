@@ -16,7 +16,7 @@ describe("TipCalculator", () => {
   });
 
   it("composes the focused components from components/tip", () => {
-    for (const name of ["BillInput", "TipPresets", "PeopleInput", "ErrorMessage", "ResultList"]) {
+    for (const name of ["BillInput", "ServiceChargeInput", "TipPresets", "PeopleInput", "ErrorMessage", "ResultList"]) {
       expect(calculatorSource).toContain(`<${name}`);
     }
   });
