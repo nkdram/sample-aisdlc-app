@@ -386,4 +386,9 @@ describe("stepPeople", () => {
     expect(stepPeople(50, 1)).toBe(50);
     expect(stepPeople(3, 1)).toBe(4);
   });
+
+  it("Unit: stepPeople treats a non-finite current as 1 so the clamp contract always holds.", () => {
+    expect(stepPeople(Number.NaN, 1)).toBe(2);
+    expect(stepPeople(Number.POSITIVE_INFINITY, -1)).toBe(1);
+  });
 });

@@ -130,6 +130,8 @@ test("tab order is currency -> Bill -> tip presets -> People stepper (-, input, 
   await page.goto("/");
   // The '-' button is disabled at the initial people=1 and would be skipped by Tab.
   await page.getByLabel("People").fill("2");
+  // fill() leaves focus on the People input; blur so the first Tab starts at the top of the card.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
   const focused = async () =>
     page.evaluate(() => {
