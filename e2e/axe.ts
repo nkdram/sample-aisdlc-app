@@ -28,14 +28,22 @@ interface AxeResults {
 async function analyzeWithPackage(page: Page): Promise<AxeResults | null> {
   // A variable specifier keeps TypeScript from resolving the optional package.
   const specifier = "@axe-core/playwright";
+  // Structural type: the optional package is not resolvable at compile time.
+  type AxeModule = {
+    AxeBuilder?: new (options: { page: Page }) => { analyze: () => Promise<AxeResults> };
+    default?: { AxeBuilder?: AxeModule["AxeBuilder"] };
+  };
+  let mod: AxeModule;
   try {
-    const mod = await import(specifier);
-    const AxeBuilder = mod?.AxeBuilder ?? mod?.default?.AxeBuilder;
-    if (typeof AxeBuilder !== "function") return null;
-    return (await new AxeBuilder({ page }).analyze()) as AxeResults;
+    mod = (await import(specifier)) as AxeModule;
   } catch {
+    // Only the missing optional package falls back to the CDN injection.
     return null;
   }
+  const AxeBuilder = mod?.AxeBuilder ?? mod?.default?.AxeBuilder;
+  if (typeof AxeBuilder !== "function") return null;
+  // A real analyze() failure must surface, not silently fall back.
+  return await new AxeBuilder({ page }).analyze();
 }
 
 /** Fallback: inject the pinned axe-core build into the page and run it there. */
