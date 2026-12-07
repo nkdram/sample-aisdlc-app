@@ -56,6 +56,7 @@ export function roundCents(value: number): number {
 }
 
 export function splitBill({ bill, tipPercent, people, serviceChargePercent = 0 }: TipInput): TipResult {
+  if (Number.isNaN(bill)) throw new TipInputError("Enter an amount like 42.50");
   if (!Number.isFinite(bill) || bill < 0) throw new TipInputError("Bill must be zero or more");
   if (bill > MAX_BILL) throw new TipInputError("Bill is too large (max 1,000,000)");
   if (!hasAtMostTwoDecimals(bill)) throw new TipInputError("Use at most 2 decimals");
